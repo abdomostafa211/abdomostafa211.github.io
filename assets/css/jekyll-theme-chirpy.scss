@@ -166,6 +166,16 @@ pre {
     background: rgb(74 222 128 / 8%);
     color: #ffffff;
   }
+
+  &.hero-cat-empty {
+    opacity: 0.55;
+    cursor: default;
+
+    &:hover {
+      background: none;
+      color: #c9d4dd;
+    }
+  }
 }
 
 @media (max-width: 576px) {

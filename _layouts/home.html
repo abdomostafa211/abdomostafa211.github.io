@@ -47,10 +47,6 @@ layout: default
 {% endif %}
 
 {% if paginator.page == 1 %}
-{% assign lab_posts = site.categories['Lab Solutions'] %}
-{% assign writeup_posts = site.categories['Writeups'] %}
-{% assign article_posts = site.categories['Articles'] %}
-
 <div class="hero">
   <div class="hero-terminal-bar">
     <span class="dot red"></span>
@@ -66,21 +62,26 @@ layout: default
     <p><span class="prompt">liam@sec:~$</span><span class="cmd">ls ./posts</span> <span class="cursor">&#9608;</span></p>
   </div>
   <div class="hero-cats">
-    <a class="hero-cat" href="{{ '/categories/lab-solutions/' | relative_url }}">
-      <i class="fas fa-flask"></i>
-      <span>Lab Solutions</span>
-      <em>{{ lab_posts | size }} posts</em>
-    </a>
-    <a class="hero-cat" href="{{ '/categories/writeups/' | relative_url }}">
-      <i class="fas fa-flag"></i>
-      <span>Writeups</span>
-      <em>{{ writeup_posts | size }} posts</em>
-    </a>
-    <a class="hero-cat" href="{{ '/categories/articles/' | relative_url }}">
-      <i class="fas fa-book-open"></i>
-      <span>Articles</span>
-      <em>{{ article_posts | size }} posts</em>
-    </a>
+    {% assign hero_cats = 'Lab Solutions|fas fa-flask,Writeups|fas fa-flag,Articles|fas fa-book-open' | split: ',' %}
+    {% for entry in hero_cats %}
+      {% assign parts = entry | split: '|' %}
+      {% assign cat_name = parts[0] %}
+      {% assign cat_count = site.categories[cat_name] | size %}
+      {% if cat_count > 0 %}
+        {% assign cat_slug = cat_name | slugify %}
+        <a class="hero-cat" href="{{ '/categories/' | append: cat_slug | append: '/' | relative_url }}">
+      {% else %}
+        <div class="hero-cat hero-cat-empty">
+      {% endif %}
+        <i class="{{ parts[1] }}"></i>
+        <span>{{ cat_name }}</span>
+        <em>{{ cat_count }} posts</em>
+      {% if cat_count > 0 %}
+        </a>
+      {% else %}
+        </div>
+      {% endif %}
+    {% endfor %}
   </div>
 </div>
 
