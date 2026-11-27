@@ -3,7 +3,7 @@ layout: post
 title: "Cache Me Outside — TryHackMe OSINT Writeup"
 date: 2026-07-20
 categories:
-  - CTF Writeups
+  - Writeups
   - OSINT
 tags: [osint, tryhackme, recon]
 ---
