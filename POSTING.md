@@ -1,75 +1,111 @@
-# How to publish a new post
+# إزاي تنشر مقال
 
-Everything on this site is a Markdown file in the `_posts/` folder. When you
-push a new file there, GitHub rebuilds the site and the post goes live in
-about a minute. No other step is needed.
+كل مقال ملف واحد في فولدر `posts/`. جواه النسختين: العربي والإنجليزي. تكتبهم إنت
+بإيدك، مفيش ترجمة آلية في الحكاية. أول ما تعمل push، الموقع بيتبني تلقائياً بعد دقيقة.
 
-## The filename decides the URL
+## الخطوات
 
-`_posts/YYYY-MM-DD-your-title-here.md`
+1. اعمل ملف جديد:
 
-Example: `2026-12-01-blue-team-lab-1.md`
+   ```bash
+   tools/new-post.sh my-post-slug
+   ```
 
-Lowercase, words separated by hyphens. The date in the filename is the
-publication date.
+   أو من غير تيرمنال: من موقع GitHub، افتح فولدر `posts` ← **Add file** ←
+   **Create new file**، وسمّي الملف `2026-12-20-my-post-slug.md`، وانقل محتوى
+   `templates/post-template.md` جواه.
 
-## The front matter decides everything else
+2. املا بيانات الملف في الأول:
 
-Every post starts with this block:
+   ```yaml
+   ---
+   title: Your title in English
+   title_ar: عنوانك بالعربي
+   date: 2026-12-20
+   category: Writeups
+   tags: [osint, tryhackme]
+   summary: One line in English for the index.
+   summary_ar: سطر واحد بالعربي للفهرس.
+   cover: /assets/img/my-post-slug/cover.png
+   ---
+   ```
 
-```yaml
----
-layout: post
-title: "Blue Team Lab 1"
-date: 2026-12-01 10:00:00 +0200
-categories: [Lab Solutions, DFIR]
-tags: [btlo, splunk]
----
+   - **category**: واحدة من `Writeups` أو `Lab Solutions` أو `Articles` بالظبط.
+     هي اللي بتحدد فلتر المقال في الصفحة الرئيسية.
+   - **cover**: اختياري. الصورة اللي بتظهر لما تقف على المقال في الفهرس.
+   - **pin: true**: اختياري، يثبّت المقال فوق الفهرس.
+
+3. اكتب النسختين، كل واحدة تحت العلامة بتاعتها:
+
+   ```markdown
+   <!-- EN -->
+   English version here.
+
+   ## A heading
+
+   Text, lists, code, images.
+
+   <!-- AR -->
+   النسخة العربية هنا.
+
+   ## عنوان
+
+   نص، قوايم، كود، صور.
+   ```
+
+   العلامتين `<!-- EN -->` و `<!-- AR -->` لازم يكونوا لوحدهم على سطر.
+   الترتيب مش مهم، بس خليك على EN الأول.
+
+4. لو النسخة العربية لسه مش مكتوبة، سيبها فاضية تماماً (شيل العلامة `<!-- AR -->`
+   وكل اللي تحتها). الموقع هيعرض زرار AR بلون خفيف، ولما حد يدوس عليه يقول له
+   إن النسخة العربية لسه مش مكتوبة. مفيش صفحة مكسورة.
+
+5. انشر:
+
+   ```bash
+   node build.js && git add -A && git commit -m "new post" && git push
+   ```
+
+   الـ push لوحده كفاية — الـ Action هو اللي بيبني الموقع.
+
+## الصور
+
+حط صور المقال في `assets/img/<slug-المقال>/`، واستخدمها كده:
+
+```markdown
+![وصف الصورة](/assets/img/my-post-slug/screenshot.png)
 ```
 
-- **categories**: the FIRST one must be exactly `Lab Solutions`, `Writeups`
-  or `Articles` — that is what the three cards on the home page count and
-  link to. Add a second, narrower category after it if you like
-  (`OSINT`, `Web`, `DFIR`, `TryHackMe`...).
-- **tags**: lowercase, space-separated. They power the Tags page.
-- Optional extras:
-  - `pin: true` pins the post to the top of the home page.
-  - `image:` block adds a cover image to the home page card:
+خلّي الوصف حقيقي: هو اللي بيقراه قارئ الشاشة ومحركات البحث.
 
-    ```yaml
-    image:
-      path: /assets/img/blue-team-lab-1/cover.png
-      alt: Lab dashboard screenshot
-    ```
+## حاجات بتشتغل زي ما هي
 
-## Images
+- عناوين `##` و `###` بتظهر تلقائياً في قائمة "في الصفحة" على جنب.
+- الكود بين علامتين ``` بيتنسخ زي ما هو، وبيتقرأ من الشمال لليمين حتى في الصفحة العربية.
+- الجداول، القوايم، الاقتباسات `>`، الخط العريض `**`، اللينكات — كله ماركداون عادي.
+- اللينكات الخارجية بتفتح في تاب جديد لوحدها.
 
-Put a post's images in `assets/img/<post-name>/` and embed them with:
-
-```md
-![what the image shows](/assets/img/<post-name>/screenshot.png)
-```
-
-## Two ways to publish
-
-**From your computer (fastest):**
+## معاينة قبل النشر
 
 ```bash
-tools/new-post.sh "Blue Team Lab 1" "Lab Solutions" "btlo splunk"
-# edit the file it creates in _posts/, then:
-git add -A && git commit -m "new post" && git push
+node build.js && node tools/serve.js
 ```
 
-**From the GitHub website (no terminal):**
+افتح <http://localhost:4000>. لو مش عاوز تشغل حاجة، اعمل Pull Request وشوف
+الـ Action وهو شغال قبل ما تعمل merge.
 
-1. Open the repo → `_posts` folder → **Add file → Create new file**.
-2. Name it `YYYY-MM-DD-your-title.md`.
-3. Copy the skeleton from `_templates/post-template.md`, fill it in, write
-   the post below it.
-4. **Commit changes**. Done.
+## صفحة الأعمال (/portfolio/)
 
-## Preview before it goes live (optional)
+صفحة الأعمال بتتبني من بلوك `portfolio` في `site.config.js`. كل مجموعة فيها
+`items`، وكل بند فيه `title` و `detail` و `href` و `tag` — عربي وإنجليزي.
+لو ضفت بند جديد، ضيفه في نفس الشكل وهيتظهر لوحده.
 
-If you have Ruby installed: `bundle exec jekyll serve` and open
-<http://localhost:4000>. Or just open a pull request and merge it when the
-Actions build turns green.
+**الصورة:** ملف واحد بس، `assets/img/portrait.jpg`. استبدله بصورتك بنفس الاسم
+(أو `.png` / `.webp` بنفس الاسم `portrait`) واعمل build. لو الملف مش موجود،
+الصفحة بتعرض إطار فاضي بدل صورة مكسورة.
+
+## نصوص الواجهة
+
+لو عاوز تغيّر أي كلام ثابت في الموقع (العنوان، اللينكات، جملة الأباوت، الأقسام)،
+هو في `site.config.js`. النصوص اللي ليها نسختين عربي وإنجليزي مكتوبة في
+`lib/template.js` جنب بعضها.

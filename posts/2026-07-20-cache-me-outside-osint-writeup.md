@@ -1,13 +1,13 @@
 ---
-layout: post
-title: "Cache Me Outside — TryHackMe OSINT Writeup"
+title: Cache Me Outside — TryHackMe OSINT Writeup
 date: 2026-07-20
-categories:
-  - Writeups
-  - OSINT
+category: Writeups
 tags: [osint, tryhackme, recon]
+summary: A retired hacker left pieces of his identity scattered across the open internet. Four messages were enough to find him.
+cover: /assets/img/cache-me-outside/chat.png
 ---
 
+<!-- EN -->
 This is a walkthrough for the Cache Me Outside room on TryHackMe, an OSINT challenge.
 
 ## Background

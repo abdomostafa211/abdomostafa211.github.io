@@ -1,50 +1,19 @@
 #!/usr/bin/env bash
-# Create a new blog post with the correct filename and front matter.
-#
-# Usage:
-#   tools/new-post.sh "My Post Title" "Writeups" "tryhackme osint"
-#
-#   $1  Post title (required)
-#   $2  Main category: "Lab Solutions" | "Writeups" | "Articles" (required)
-#   $3  Tags, space-separated (optional)
-#
-# The file is created in _posts/ and opens as a draft you can edit right away.
-
+# Create a new post from the template.
+#   tools/new-post.sh my-post-slug
 set -euo pipefail
-
-TITLE="${1:?Usage: new-post.sh \"Title\" \"Category\" \"tags...\"}"
-CATEGORY="${2:?Main category required: Lab Solutions | Writeups | Articles}"
-TAGS="${3:-}"
-
-case "$CATEGORY" in
-  "Lab Solutions"|"Writeups"|"Articles") ;;
-  *) echo "Category must be one of: Lab Solutions | Writeups | Articles" >&2; exit 1 ;;
-esac
-
-DATE=$(date +%F)
-SLUG=$(echo "$TITLE" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')
-FILE="_posts/${DATE}-${SLUG}.md"
-
-if [ -f "$FILE" ]; then
-  echo "Already exists: $FILE" >&2
+slug="${1:-}"
+if [ -z "$slug" ]; then
+  echo "usage: tools/new-post.sh my-post-slug" >&2
   exit 1
 fi
-
-TAGS_YAML=""
-if [ -n "$TAGS" ]; then
-  TAGS_YAML="[$(echo "$TAGS" | tr ' ' '\n' | paste -sd, - | sed 's/,/, /g')]"
+slug=$(printf '%s' "$slug" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | tr -cd 'a-z0-9-')
+file="posts/$(date +%Y-%m-%d)-${slug}.md"
+if [ -e "$file" ]; then
+  echo "$file already exists" >&2
+  exit 1
 fi
-
-cat > "$FILE" <<EOF
----
-layout: post
-title: "${TITLE}"
-date: ${DATE} $(date +'%H:%M:%S %z')
-categories: [${CATEGORY}]
-tags: ${TAGS_YAML:-[]}
----
-
-Write the intro here.
-EOF
-
-echo "Created $FILE"
+sed "s/^date: .*/date: $(date +%Y-%m-%d)/" templates/post-template.md > "$file"
+echo "created $file"
+echo "open it, fill in both <!-- EN --> and <!-- AR --> sections, then:"
+echo "  node build.js && git add -A && git commit -m 'new post' && git push"

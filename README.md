@@ -1,39 +1,65 @@
-# Chirpy Starter
+# abdomostafa211.github.io
 
-[![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)][gem]&nbsp;
-[![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+Personal security blog — red and black editorial theme, every post in Arabic and English.
+Static HTML, built by one Node script, deployed by GitHub Actions to GitHub Pages.
 
-A minimal, ready-to-use template for creating a blog with the [**Chirpy**][chirpy] Jekyll theme. Get up and running in minutes with all critical files pre-configured.
+## Run it locally
 
-## Why This Starter Exists
-
-When installing Chirpy through [RubyGems.org][gem], Jekyll can only read a subset of theme files (`_data`, `_layouts`, `_includes`, `_sass`, `assets`) and limited `_config.yml` options from the gem. As a result, users cannot enjoy the full out-of-the-box experience that Chirpy offers.
-
-To unlock all features, the following files must be present in your Jekyll site:
-
-```shell
-.
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
+```bash
+node build.js          # writes _site/
+node tools/serve.js    # preview at http://localhost:4000
 ```
 
-This starter bundles those files from the latest **Chirpy** release along with a [CD][CD] workflow, so you can start writing immediately.
+No `npm install`. `build.js` uses only the Node standard library, plus the copy of
+`marked` that lives in `lib/`.
 
-## Usage
+## Write a post
 
-Check out the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy/wiki).
+```bash
+tools/new-post.sh my-post-slug
+```
 
-## Contributing
+That copies `templates/post-template.md` into `posts/`. Open the file and write both
+versions inside it, then push. Full guide (in Arabic): [POSTING.md](POSTING.md).
 
-This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.
+## Portfolio page
 
-## License
+`/portfolio/` is generated from the `portfolio` block in `site.config.js` — groups and
+items are plain data, so adding a lab or a project is one object in that list.
 
-This work is published under [MIT][mit] License.
+The photo is a single file: **`assets/img/portrait.jpg`**. Replace it with your own
+(jpg, png or webp, keep the name `portrait`) and rebuild. If no `portrait.*` file
+exists, the page shows a framed placeholder instead of a broken image, so the build
+never fails on a missing photo. The image is rendered grayscale with a red gradient
+so any photo fits the palette; hover brings the colour back.
 
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+## Layout
+
+```
+posts/            one Markdown file per post, both languages inside
+pages/            standalone pages (about, …)
+templates/        the post skeleton
+assets/img/       images; a post's images live in assets/img/<post-slug>/
+src/styles.css    the whole design
+src/app.js        language switch, filters, reading progress
+lib/              front-matter reader, Markdown renderer, vendored marked
+build.js          generates _site/
+tools/            new-post.sh, local preview server
+```
+
+## Deploy
+
+Push to `main`. `.github/workflows/pages-deploy.yml` runs `node build.js` and publishes
+`_site/`. Nothing else to configure; the repository already has Pages set to
+"GitHub Actions" as its source.
+
+## URLs
+
+| Page | URL |
+| --- | --- |
+| Home | `/` |
+| Post | `/posts/<slug>/` |
+| Post in Arabic | `/posts/<slug>/?lang=ar` |
+| Category | `/category/<category>/` |
+| Portfolio | `/portfolio/` |
+| About | `/about/` |

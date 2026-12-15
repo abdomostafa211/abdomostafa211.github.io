@@ -1,0 +1,13 @@
+{
+  "name": "liam-blog",
+  "private": true,
+  "type": "module",
+  "description": "abdomostafa211.github.io - bilingual (AR/EN) security blog",
+  "scripts": {
+    "build": "node build.js",
+    "serve": "node tools/serve.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
