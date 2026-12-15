@@ -146,7 +146,7 @@
     peek.style.top = top + 'px';
   }
 
-  if (peek && window.matchMedia('(pointer: fine)').matches && !reduce) {
+  if (false && peek && window.matchMedia('(pointer: fine)').matches && !reduce) {
     document.querySelectorAll('#rows .row').forEach(function (row) {
       var cover = row.getAttribute('data-cover');
       if (!cover) return;
