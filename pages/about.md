@@ -2,7 +2,7 @@
 title: About
 title_ar: عنّي
 summary: Abdelrahman Mostafa — security researcher, final-year CS student, writing in Arabic and English.
-summary_ar: عبدالرحمن مصطفى — باحث أمن معلومات، طالب سنة أخيرة حاسبات، بيكتب بالعربي والإنجليزي.
+summary_ar: عبدالرحمن مصطفى — باحث أمن معلومات، طالب سنة أخيرة حاسبات
 date: 2026-12-15
 ---
 
