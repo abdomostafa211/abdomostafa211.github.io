@@ -20,7 +20,7 @@ I built the foundation by working through the **OWASP Top 10** line by line, and
 - Digital forensics challenges
 - Security projects
 
-Every article is written twice, in Arabic and in English, by hand. Switch languages with the AR / EN control at the top of any page.
+Every article is written twice, in Arabic and in English, by hand. Open any post and the AR / EN control sits at the top of it; the rest of the site stays in English.
 
 ## How I work
 

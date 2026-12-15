@@ -1,22 +1,22 @@
-/* LIAM — site behaviour: language switch, reading progress, filters, previews. */
+/* LIAM — site behaviour: article language, reading progress, filters, contents.
+   The site itself is English only. The only language switch lives on a post. */
 (function () {
   'use strict';
 
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isPost = root.getAttribute('data-post') === '1';
 
-  /* ---------- language ------------------------------------------------ */
+  /* ---------- article language (posts only) --------------------------- */
 
-  function paintLang(lang) {
-    root.setAttribute('lang', lang);
-    root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    root.setAttribute('data-lang', lang);
+  function paintPostLang(lang) {
+    root.setAttribute('data-post-lang', lang);
 
     document.querySelectorAll('[data-setlang]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-setlang') === lang ? 'true' : 'false');
     });
 
-    if (window.location.pathname.indexOf('/posts/') === 0) {
+    if (isPost) {
       try {
         var url = new URL(window.location.href);
         if (lang === 'ar') url.searchParams.set('lang', 'ar');
@@ -26,23 +26,20 @@
     }
   }
 
-  function setLang(lang) {
-    try {
-      localStorage.setItem('liam.lang', lang);
-    } catch (e) {}
-    paintLang(lang);
-    hidePeek();
-  }
-
-  document.addEventListener('click', function (event) {
-    var btn = event.target.closest('[data-setlang]');
-    if (btn) {
+  if (isPost) {
+    document.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-setlang]');
+      if (!btn) return;
       event.preventDefault();
-      setLang(btn.getAttribute('data-setlang'));
-    }
-  });
+      var lang = btn.getAttribute('data-setlang');
+      try {
+        localStorage.setItem('liam.postlang', lang);
+      } catch (e) {}
+      paintPostLang(lang);
+    });
 
-  paintLang(root.getAttribute('data-lang') === 'ar' ? 'ar' : 'en');
+    paintPostLang(root.getAttribute('data-post-lang') === 'ar' ? 'ar' : 'en');
+  }
 
   /* ---------- reading progress ---------------------------------------- */
 
@@ -120,50 +117,8 @@
         if (match) shown += 1;
       });
       if (empty) empty.hidden = shown !== 0;
-      hidePeek();
     });
   });
-
-  /* ---------- hover preview on the index ------------------------------ */
-
-  var peek = document.getElementById('peek');
-  var peekImg = peek ? peek.querySelector('img') : null;
-  var peekTimer = null;
-
-  function hidePeek() {
-    if (peek) peek.classList.remove('on');
-  }
-
-  function placePeek(x, y) {
-    if (!peek) return;
-    var w = 330;
-    var h = 248;
-    var left = x + 28;
-    var top = y - h / 2;
-    if (left + w > window.innerWidth - 16) left = x - w - 28;
-    top = Math.max(16, Math.min(top, window.innerHeight - h - 16));
-    peek.style.left = left + 'px';
-    peek.style.top = top + 'px';
-  }
-
-  if (false && peek && window.matchMedia('(pointer: fine)').matches && !reduce) {
-    document.querySelectorAll('#rows .row').forEach(function (row) {
-      var cover = row.getAttribute('data-cover');
-      if (!cover) return;
-      row.addEventListener('mouseenter', function (event) {
-        window.clearTimeout(peekTimer);
-        peekTimer = window.setTimeout(function () {
-          peekImg.src = cover;
-          placePeek(event.clientX, event.clientY);
-          peek.classList.add('on');
-        }, 130);
-      });
-      row.addEventListener('mousemove', function (event) {
-        if (peek.classList.contains('on')) placePeek(event.clientX, event.clientY);
-      });
-      row.addEventListener('mouseleave', hidePeek);
-    });
-  }
 
   /* ---------- table of contents --------------------------------------- */
 
